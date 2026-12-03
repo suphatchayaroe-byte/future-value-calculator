@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102a43">
+<title>Future Value Calculator</title>
+<style>
+:root{--navy:#102a43;--blue:#2563eb;--gold:#d6ad55;--ink:#172b4d;--muted:#62748a;--bg:#f4f7fb;--line:#e5eaf1;--green:#138a62}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102a43,#1d4e89);color:white;padding:26px 18px 30px}
+.wrap{max-width:1080px;margin:auto}header .tag{color:#f3d58a;font-size:12px;letter-spacing:2px;font-weight:700}h1{margin:7px 0;font-size:clamp(25px,5vw,38px)}header p{margin:0;color:#dbeafe;max-width:650px;line-height:1.6}
+main{max-width:1080px;margin:-14px auto 40px;padding:0 16px}.layout{display:grid;grid-template-columns:340px 1fr;gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 25px #17324d0a}
+.card h2{font-size:18px;margin:0 0 18px;color:var(--navy)}
+.field{margin:15px 0}.field label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:650;margin-bottom:7px}.field small{font-weight:400;color:var(--muted)}
+input{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;color:var(--ink);outline:none}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb18}
+.hint{font-size:11px;color:var(--muted);margin-top:5px}
+button{border:0;border-radius:11px;padding:13px 16px;background:var(--blue);color:white;font-weight:700;font-size:15px;width:100%;cursor:pointer;margin-top:8px}
+button:hover{filter:brightness(.95)}.secondary{background:#edf3ff;color:var(--blue);margin-top:9px}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.metric{background:#f7f9fc;border:1px solid var(--line);padding:15px;border-radius:13px;min-width:0}
+.metric span{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.metric strong{font-size:clamp(16px,2.5vw,22px);color:var(--navy);overflow-wrap:anywhere}
+.metric.total{background:#edf4ff;border-color:#d7e6ff}.metric.total strong{color:var(--blue)}
+.chartbox{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.chart-title{font-weight:700;font-size:14px;margin:0 0 10px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0 8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#2563eb}.dot.gold{background:#d6ad55}
+canvas{width:100%;height:240px;display:block}
+.note{font-size:12px;color:var(--muted);line-height:1.65;margin-top:15px}
+.tablewrap{overflow:auto;margin-top:14px;max-height:280px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f7f9fc;color:var(--muted);position:sticky;top:0}th:first-child,td:first-child{text-align:left}
+footer{text-align:center;color:#8090a3;font-size:11px;padding:20px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.results{grid-template-columns:1fr}.metric{display:flex;align-items:center;justify-content:space-between;gap:10px}.metric span{margin:0}.metric strong{font-size:18px}header{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="tag">SMART FINANCE TOOL</div><h1>Future Value Calculator</h1><p>วางแผนเงินลงทุนและคำนวณมูลค่าเงินในอนาคตด้วยดอกเบี้ยทบต้น พร้อมดูการเติบโตของเงินสะสมในรูปแบบกราฟ</p></div></header>
+<main>
+<div class="layout">
+<section class="card">
+<h2>กำหนดข้อมูลการลงทุน</h2>
+<div class="field"><label for="rate">อัตราดอกเบี้ยต่อปี (i) <small>% ต่อปี</small></label><input id="rate" type="number" min="0" max="100" step="0.1" value="6"></div>
+<div class="field"><label for="years">ระยะเวลาการลงทุน (n) <small>ปี</small></label><input id="years" type="number" min="1" max="80" step="1" value="10"></div>
+<div class="field"><label for="monthly">เงินลงทุนรายเดือน (A) <small>บาท/เดือน</small></label><input id="monthly" type="number" min="0" step="100" value="3000"></div>
+<div class="field"><label for="initial">เงินลงทุนเริ่มต้น (Inv) <small>บาท</small></label><input id="initial" type="number" min="0" step="1000" value="10000"></div>
+<button id="calculate">คำนวณ Future Value</button><button class="secondary" id="reset">คืนค่าเริ่มต้น</button>
+<p class="note">สมมติให้ดอกเบี้ยทบต้นรายเดือน โดยใช้อัตราดอกเบี้ยต่อปีหาร 12 และฝากเงินเพิ่มปลายเดือนทุกเดือน ยังไม่รวมภาษี ค่าธรรมเนียม และความผันผวนของผลตอบแทนจริง</p>
+</section>
+<section class="card">
+<h2>สรุปผลการลงทุน</h2>
+<div class="results">
+<div class="metric total"><span>มูลค่าเงินในอนาคต (Future Value)</span><strong id="fv">฿0</strong></div>
+<div class="metric"><span>เงินต้นรวมทั้งหมด</span><strong id="principal">฿0</strong></div>
+<div class="metric"><span>ดอกผลสะสม</span><strong id="interest">฿0</strong></div>
+</div>
+<div class="chartbox"><p class="chart-title">การเติบโตของเงินสะสมตลอดระยะเวลาการลงทุน</p><div class="legend"><span><i class="dot"></i>มูลค่าเงินสะสม</span><span><i class="dot gold"></i>เงินต้นสะสม</span></div><canvas id="growth" aria-label="กราฟการเติบโตของเงินสะสม"></canvas></div>
+<div class="chartbox"><p class="chart-title">เปรียบเทียบเงินต้นและดอกผล ณ วันสิ้นสุดการลงทุน</p><canvas id="compare" aria-label="กราฟเปรียบเทียบเงินต้นและดอกผล"></canvas></div>
+<div class="tablewrap"><table><thead><tr><th>ปีที่</th><th>เงินต้นสะสม</th><th>มูลค่าเงินรวม</th><th>ดอกผลสะสม</th></tr></thead><tbody id="yearRows"></tbody></table></div>
+</section>
+</div>
+</main>
+<footer>Future Value Calculator · เครื่องมือคำนวณเพื่อการศึกษา</footer>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB',maximumFractionDigits:0}).format(n);
+let latest=null;
+function calculate(){
+ const rate=Number($('rate').value), years=Number($('years').value), monthly=Number($('monthly').value), initial=Number($('initial').value);
+ if([rate,years,monthly,initial].some(v=>!Number.isFinite(v)||v<0)||years<1||years>80||rate>100){alert('กรุณากรอกตัวเลขให้ถูกต้อง (ระยะเวลา 1–80 ปี และดอกเบี้ยไม่เกิน 100%)');return}
+ const months=Math.round(years*12), r=rate/100/12, rows=[];
+ let balance=initial, principal=initial;
+ rows.push({month:0,year:0,balance,principal,interest:0});
+ for(let m=1;m<=months;m++){
+   balance=balance*(1+r)+monthly;
+   principal+=monthly;
+   if(m%12===0||m===months) rows.push({month:m,year:m/12,balance,principal,interest:balance-principal});
+ }
+ const interest=balance-principal;
+ $('fv').textContent=money(balance);$('principal').textContent=money(principal);$('interest').textContent=money(interest);
+ $('yearRows').innerHTML=rows.slice(1).map(x=>`<tr><td>${Number.isInteger(x.year)?x.year:x.year.toFixed(1)}</td><td>${money(x.principal)}</td><td>${money(x.balance)}</td><td>${money(x.interest)}</td></tr>`).join('');
+ latest={rows,principal,interest,balance};drawGrowth(rows);drawCompare(principal,interest);
+}
+function setupCanvas(canvas){
+ const dpr=window.devicePixelRatio||1, rect=canvas.getBoundingClientRect();
+ canvas.width=Math.max(1,rect.width*dpr);canvas.height=240*dpr;
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);return {ctx,w:rect.width,h:240};
+}
+function drawGrowth(rows){
+ const {ctx,w,h}=setupCanvas($('growth'));ctx.clearRect(0,0,w,h);
+ const pad={l:58,r:12,t:12,b:30}, pw=w-pad.l-pad.r, ph=h-pad.t-pad.b, max=Math.max(1,...rows.map(x=>x.balance))*1.08;
+ ctx.font='10px system-ui';ctx.strokeStyle='#e7edf4';ctx.fillStyle='#718096';ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){let y=pad.t+ph*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(short(max*(1-i/4)),4,y+3)}
+ const point=(v,i)=>({x:pad.l+pw*i/(rows.length-1||1),y:pad.t+ph*(1-v/max)});
+ function line(key,color){ctx.beginPath();rows.forEach((v,i)=>{let p=point(v[key],i);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)});ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke()}
+ line('balance','#2563eb');line('principal','#d6ad55');
+ ctx.fillStyle='#718096';ctx.fillText('เริ่มต้น',pad.l,h-8);ctx.fillText('ปีที่ '+rows[rows.length-1].year.toFixed(0),w-65,h-8);
+}
+function drawCompare(principal,interest){
+ const {ctx,w,h}=setupCanvas($('compare'));ctx.clearRect(0,0,w,h);
+ const total=principal+interest||1, x=18, y=65, barW=w-36, barH=42, pW=barW*principal/total;
+ ctx.fillStyle='#d6ad55';ctx.fillRect(x,y,pW,barH);ctx.fillStyle='#2563eb';ctx.fillRect(x+pW,y,barW-pW,barH);
+ ctx.font='12px system-ui';ctx.fillStyle='#172b4d';ctx.fillText('เงินต้น '+money(principal),x,32);
+ ctx.fillText('ดอกผล '+money(interest),x,132);
+ ctx.fillStyle='#d6ad55';ctx.fillRect(x,145,10,10);ctx.fillStyle='#2563eb';ctx.fillRect(x+105,145,10,10);
+}
+function short(n){if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e3)return (n/1e3).toFixed(0)+'K';return n.toFixed(0)}
+$('calculate').addEventListener('click',calculate);
+$('reset').addEventListener('click',()=>{$('rate').value=6;$('years').value=10;$('monthly').value=3000;$('initial').value=10000;calculate()});
+window.addEventListener('resize',()=>{if(latest){drawGrowth(latest.rows);drawCompare(latest.principal,latest.interest)}});
+calculate();
+</script>
+</body>
+</html>
